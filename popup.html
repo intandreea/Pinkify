@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pinkify</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="32" height="32">
+    <h1>Pinkify</h1>
+    <label class="switch" title="Turn Pinkify on/off">
+      <input type="checkbox" id="enabled">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <section id="shades">
+    <h2>Shade</h2>
+    <div class="options">
+      <button class="shade" data-hue="315" style="--swatch: hsl(315 85% 58%)">
+        <span class="dot"></span>Magenta
+      </button>
+      <button class="shade" data-hue="330" style="--swatch: hsl(330 100% 70%)">
+        <span class="dot"></span>Hot pink
+      </button>
+      <button class="shade" data-hue="345" style="--swatch: hsl(345 80% 72%)">
+        <span class="dot"></span>Rosy
+      </button>
+    </div>
+  </section>
+
+  <p id="status"></p>
+
+  <script src="popup.js"></script>
+</body>
+</html>
