@@ -3,7 +3,9 @@
 Chrome extension that turns every colour on every website pink, while keeping pure 
 greys, white, black and photos exactly as they are.
 
-<!-- Add a screenshot -->
+| Before | After |
+|---|---|
+| ![GitHub without Pinkify](screenshots/before.png) | ![GitHub with Pinkify](screenshots/after.png) |
 
 ## Features
 
