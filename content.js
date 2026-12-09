@@ -96,9 +96,27 @@
     styleEl.textContent = [...highlight, freeze, ...pseudoRules.values()].join('\n');
   }
 
+  const VISIBLE_IF = {
+    'border-top-color': ['border-top-style', 'border-top-width'],
+    'border-right-color': ['border-right-style', 'border-right-width'],
+    'border-bottom-color': ['border-bottom-style', 'border-bottom-width'],
+    'border-left-color': ['border-left-style', 'border-left-width'],
+    'outline-color': ['outline-style', 'outline-width'],
+    'column-rule-color': ['column-rule-style', 'column-rule-width'],
+  };
+
+  function isHidden(cs, prop) {
+    if (prop === 'text-decoration-color') return cs.textDecorationLine === 'none';
+    const pair = VISIBLE_IF[prop];
+    if (!pair) return false;
+    const style = cs.getPropertyValue(pair[0]);
+    return style === 'none' || style === 'hidden' || cs.getPropertyValue(pair[1]) === '0px';
+  }
+
   function pinkDeclarations(cs) {
     const out = [];
     for (const prop of COLOR_PROPS) {
+      if (isHidden(cs, prop)) continue;
       const v = cs.getPropertyValue(prop);
       if (!v || !v.includes('rgb')) continue;
       if (prop === 'background-image' && (!v.includes('gradient') || v.includes('url('))) continue;
