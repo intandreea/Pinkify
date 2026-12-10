@@ -42,6 +42,10 @@ Your settings are saved and apply to all sites.
 
 ### The colour maths
 
+Colours can come in any CSS format: `rgb()`, `hsl()`, or newer ones like `oklch()` and
+`lab()` (used by Tailwind CSS v4). Anything that isn't `rgb()` is converted to RGB by
+painting it onto a 1×1 canvas and reading the pixel back.
+
 Every colour on the page is converted from RGB to **HSL** (hue, saturation, lightness).
 Pinkify replaces only the **hue** with pink and keeps the saturation and lightness, so
 dark blue becomes dark pink and pale yellow becomes pale pink. That's why pages stay
@@ -113,7 +117,6 @@ After editing, click the reload icon on Pinkify's card in `chrome://extensions` 
 
 - Hover effects on recoloured elements change instantly instead of fading.
 - Elements inside Shadow DOM aren't recoloured.
-- Colours that sites write in newer CSS formats like `oklch()` or `color(display-p3 ...)` aren't converted yet. Only `rgb()`/`rgba()` are.
 - The original colours may flash for a moment while a page loads.
 - Chrome doesn't allow extensions on its own pages (`chrome://` pages, the Chrome Web Store).
 
