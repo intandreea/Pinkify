@@ -20,7 +20,30 @@
     'script', 'style', 'noscript', 'template', 'head', 'meta', 'link', 'title', 'br',
   ]);
 
-  const RGB_RE = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)/g;
+  const COLOR_FN_RE = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)/gi;
+  const RGB_PARTS_RE = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+%?)\s*)?\)$/i;
+
+  const ctx = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+  const rgbaCache = new Map();
+
+  function toRgba(color) {
+    const m = color.match(RGB_PARTS_RE);
+    if (m) {
+      const a = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+      return [+m[1], +m[2], +m[3], a];
+    }
+    if (rgbaCache.has(color)) return rgbaCache.get(color);
+    let result = null;
+    if (CSS.supports('color', color)) {
+      ctx.globalCompositeOperation = 'copy';
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      result = [r, g, b, Math.round((a / 255) * 1000) / 1000];
+    }
+    rgbaCache.set(color, result);
+    return result;
+  }
 
   function rgbToHsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;
@@ -54,15 +77,17 @@
   }
 
   function pinkify(value) {
-    return value.replace(RGB_RE, (match, r, g, b, a) => {
-      r = +r; g = +g; b = +b;
+    return value.replace(COLOR_FN_RE, match => {
+      const rgba = toRgba(match);
+      if (!rgba) return match;
+      const [r, g, b, a] = rgba;
+      if (a === 0) return match;
       if (r === g && g === b) return match;
-      if (a !== undefined && parseFloat(a) === 0) return match;
       let [h, s, l] = rgbToHsl(r, g, b);
       if (Math.abs(h - pinkHue) < 1) return match;
       if (s < OFFGREY_LIMIT) s = Math.min(OFFGREY_LIMIT, s * OFFGREY_BOOST);
       const [nr, ng, nb] = hslToRgb(pinkHue, s, l);
-      return a === undefined ? `rgb(${nr}, ${ng}, ${nb})` : `rgba(${nr}, ${ng}, ${nb}, ${a})`;
+      return a === 1 ? `rgb(${nr}, ${ng}, ${nb})` : `rgba(${nr}, ${ng}, ${nb}, ${a})`;
     });
   }
 
@@ -118,7 +143,7 @@
     for (const prop of COLOR_PROPS) {
       if (isHidden(cs, prop)) continue;
       const v = cs.getPropertyValue(prop);
-      if (!v || !v.includes('rgb')) continue;
+      if (!v || !v.includes('(')) continue;
       if (prop === 'background-image' && (!v.includes('gradient') || v.includes('url('))) continue;
       const nv = pinkify(v);
       if (nv !== v) out.push([prop, nv]);
